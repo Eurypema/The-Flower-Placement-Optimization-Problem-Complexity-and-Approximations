@@ -20,7 +20,6 @@
 \newtheorem{result}[theorem]{Result}
 \newtheorem*{remark}{Remark}
 \newtheorem*{theorema}{Theorem}
-\usepackage{stmaryrd} 
 \usepackage{natbib}            
 \usepackage{amsfonts}
 \usepackage{float}
@@ -78,17 +77,25 @@ We assert the following, which we will prove at the conclusion of Section \ref{s
 
 \section{Reduction Overview}
 
-To prove that our problem is NP-complete, we reduce from \emph{planar monotone 2-in-4 SAT}, which is known to be NP-complete by \citet [Theorem~21, p.~337]{scheffler2022distance}. Here, planarity means that the incidence graph of variables and clauses is planar. The problem is defined in \citet [p.~336] {scheffler2022distance} as follows: given a boolean formula $F$ in conjunctive normal form, where every clause contains four nonnegated variables, is there an assignment of the variables of $F$ such that each clause of $F$ contains two variables with value 1 and two variables with value 0? 
+To prove that our problem is NP-complete, we reduce from \emph{planar monotone 2-in-4 SAT} with exactly three occurrences of each variable, which is known to be NP-complete by \citet [Theorem~21, p.~337]{scheffler2022distance}. Here, planarity means that the incidence multigraph of variables and clauses is planar. The problem is defined in \citet [p.~336] {scheffler2022distance} as follows: given a boolean formula $F$ in conjunctive normal form, where every clause contains four nonnegated variable occurrences, is there an assignment of the variables of $F$ such that each clause of $F$ contains two occurrences with value 1 and two occurrences with value 0?
 
-To reduce this to our planting problem, we aim to construct a graph $H$ that can represent the constraints of planar monotone 2-in-4 SAT, such that attaining an upper score bound $T$ forces a very specific planting configuration and $F$ has a 2-in-4 satisfying assignment if and only if $H$ admits a planting with score at least $T$. On this graph, the two colors represent the two possible truth values. Thus, the colors of a variable vertex represent its assignment, while the colors of the vertices adjacent to a clause vertex represent its inputs. With an empty clause center, an arm at its bound follows $C_0, E, C_1, E, C_0, \ldots$ from the variable endpoint, up to swapping
-colors. Its $2k_e$ color changes put the variable's color next to
-the center (Lemma~\ref{lem:armlemmas}). The reduction outputs the
-king-grid realization of $H$ and the threshold $T$. To attain $T$, which we set to be equal to the sum of the upper scoring bounds for the clause and variable blocks, each clause gadget must attain its bound, which we demonstrate is equivalent to forcing a 2-in-4 satisfying assignment for $F$ since it attains its bound only when the clause vertex has two $C_0$ and two $C_1$ neighbors. Hence, a planting that attains a score of at least $T$ is equivalent to solving for 2-in-4 SAT.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{coloredclause.eps}
+    \caption{A clause gadget $C_j$ with a planting that attains its scoring bound with tails attached. For example, the occurrence path $P_{e_1}$ runs from $c_j$ to $x_{i_1}$ through four internal vertices, and $x_{i_1},a_{i_1},b_{i_1}$ is the private tail. The dotted lines indicate occurrence paths that are not shown.}
+    \label{fig:coloredclause}
+\end{figure}
 
-Our graph $H$ is partitioned into clause and variable gadgets, which we state later on as Lemma \ref{lem:partition}. Each $c_j$ is degree 4, and each $x_i$ has three occurrence paths and 1 private tail. Every other vertex is degree 2, except $b_i$, which has degree 1. We call each occurrence path an \emph{arm}. An arm of length $4k +1$ has $4k$ internal vertices of degree 2 and $2$ external vertices; one is degree 4 and is called the \emph{endpoint}, while the other is degree 4 and is called the \emph{center point}. For our gadget, we work with a four-armed gadget, each arm being of length $4k+1$. Let $I_j\subseteq I$ be the set of occurrences in clause $j$. Then we define our clause gadget and variable gadget as
+\subsection{Construction}
+
+To reduce this to our planting problem, we aim to construct a graph $H$ that can represent the constraints of planar monotone 2-in-4 SAT, such that attaining an upper score bound $T$ forces a very specific planting configuration and $F$ has a 2-in-4 satisfying assignment if and only if $H$ admits a planting with score at least $T$.
+
+Formally, let the whole SAT instance $F$ have $n$ variables, $m$ clauses, and an occurrence set $I$ such that $|I| = 3n = 4m$. For every variable, create a vertex $x_i$; for every clause, create likewise a vertex $c_j$. These vertices are not precolored. Next, we replace every occurrence $e$ with an endpoint pair $(c_j, x_i)$ and a private path $P_e=(c_j,z_{e,1},\ldots,z_{e,4k_e},x_i)$ of length $4k_e + 1$ for some natural number $k_e \geq 1$. Since a variable may occur more than once in a clause, and each occurrence is separately counted, each occurrence receives a separate path with disjoint interior, even if two paths share the same variable and clause endpoints. Finally, we add a 2-edge private path $x_i, a_i, b_i$ to each variable, which we call a \emph{tail}, and call this graph $H$.
+
+Our graph $H$ is partitioned into clause and variable gadgets, which we state later on as Lemma \ref{lem:partition}. Each $c_j$ has degree 4, and each $x_i$ has three occurrence paths and 1 private tail. Every other vertex has degree 2, except $b_i$, which has degree 1. We call each occurrence path an \emph{arm}. An arm of length $4k +1$ has $4k$ internal vertices of degree 2 and two vertices of degree 4 at its ends: the variable \emph{endpoint} and the clause \emph{center point}. For our gadget, we work with a four-armed gadget, each arm being of length $4k+1$. Let $I_j\subseteq I$ be the set of occurrences in clause $j$. Then we define our clause gadget and variable gadget as
 \[C_j = \{c_j\} \cup \bigcup_{e \in I_j}\{z_{e,1}, \dots, z_{e, 4k_e}\}, \qquad X_i = \{x_i, a_i, b_i\}\]
 respectively. 
-A diagram of a clause gadget and adjacent variable gadgets with a planting that attains the bounds for both is provided in Figure \ref{fig:coloredclause}. 
+A diagram of a clause gadget and adjacent variable gadgets with a planting that attains the bounds for both is provided in Figure \ref{fig:coloredclause}.
 \begin{comment}
     The graph representation of our clause gadget is provided below:
 \[
@@ -117,19 +124,26 @@ x_{i_4} &&&&&&&& x_{i_3}
 
 \end{comment}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{coloredclause.eps}
-    \caption{A clause gadget $C_j$ with a planting that attains its scoring bound, tails attached.}
-    \label{fig:coloredclause}
-\end{figure}
+\subsection{How the score enforces a satisfying assignment}
 
-As we shall demonstrate, to attain the upper scoring bound $T$ on $H$, each clause center needs to be empty, and each connecting clause arm needs to have an alternating pattern for the arms to attain their internal score bounds. Coloring the clause center removes the center contribution, and the arms, having attained their internal bounds, cannot compensate for the lost score. Having uncolored variables likewise does not increase the overall score, as can be plainly seen in Figure \ref{fig:coloredclause}.
+On this graph, the two colors represent the two possible truth values. Thus, the colors of a variable vertex represent its assignment, while the colors of the vertices adjacent to a clause vertex represent its inputs.
+
+As we shall demonstrate, to attain the upper scoring bound $T$ on $H$, each clause center needs to be empty, and each connecting clause arm needs to have an alternating pattern for the arms to attain their internal score bounds. The internal vertices of each arm contribute at most $\frac{3}{5}k_e$ (Lemma~\ref{lem:armlemmas}). Coloring the clause center removes the center contribution, and the arms, having attained their internal bounds, cannot compensate for the lost score. For either color of $x_i$, the variable gadget attains its bound of $\frac{3}{10}$ by leaving $a_i$ empty and coloring $b_i$ opposite to $x_i$ (Lemma~\ref{lem:tailbound}).
+
+With an empty clause center, an arm at its bound follows $C_0, E, C_1, E, C_0, \ldots$ from the variable endpoint, up to swapping
+colors. Its $2k_e$ color changes put the variable's color next to
+the center (Lemma~\ref{lem:armlemmas}).
+
+\subsection{Threshold and realization}
+
+The reduction outputs the
+induced king-grid realization of $H$ and the threshold $T$. To attain $T$, which we set to be equal to the sum of the upper scoring bounds for the clause and variable blocks, every block must attain its bound. Each clause gadget attains its bound only when the clause vertex has two $C_0$ and two $C_1$ neighbors. Conversely, a 2-in-4 satisfying assignment lets each clause gadget attain its bound, and the private tails attain their bounds for either variable color (Lemma~\ref{lem:equivalence}). Hence, a planting that attains a score of at least $T$ is equivalent to solving for 2-in-4 SAT.
+
+The following lemmas apply to any choice of integers $k_e\geq 1$. Choosing these integers as part of a polynomial-size king-grid realization remains for Section \ref{sec:gridreal}.
+
+We approach the proof of this theorem by first demonstrating membership in NP in Section \ref{sec:meminnp}. After proving some elementary bounds of our planting function in Section \ref{sec:elembound} and some lemmas on paths in Section \ref{sec:pathlem} that build up to the optimization of arm plantings, we then continue with coloring lemmas in Section \ref{sec:gadlem} for our gadgets that conclude with the assertion that a planting on $H$ attaining $T$ is equivalent to finding a 2-in-4 satisfying assignment for $F$. Finally, in Section \ref{sec:gridreal}, we demonstrate that this particular construction of $H$ can be constructed in polynomial time and therefore prove our complexity theorem.
 
 
-Formally, let the whole SAT instance $F$ have $n$ variables, $m$ clauses, and an occurrence set $I$ such that $|I| = 3n = 4m$. For every variable, create a vertex $x_i$; for every clause, create likewise a vertex $c_j$. These vertices are not precolored. Next, we replace every occurrence $e$ with an endpoint pair $(c_j, x_i)$ and a private path of length $4k_e + 1$ for some natural number $k_e \geq 1$. Since a variable may occur more than once in a clause, and each occurrence is separately counted, we may as a result have parallel edges between a clause and a variable, since each occurrence receives a separate path with disjoint interiors, even if they share the same variable and clause endpoints. Finally, we add a 2-edge private path $x_i, a_i, b_i$ to each variable afterwards, which we call a \emph{tail}, and call this graph $H$. The following lemmas apply to any choice of integers $k_e\geq 1$. Choosing these integers as part of a polynomial-size king-grid realization remains for Section \ref{sec:gridreal}.
-
-We approach the proof of this theorem by first demonstrating membership in NP in Section \ref{sec:meminnp}. After proving some elementary bounds of our planting function in Section \ref{sec:elembound} and some lemmas on paths in Section \ref{sec:pathlem} that build up to the optimization of arm plantings, we then continue with coloring lemmas in Section \ref{sec:gadlem} for our gadgets that conclude with the assertion that a planting on $H$ attaining $T$ is equivalent to finding a 2-in-4 satisfying assignment for $F$, so it is exactly as difficult as Planar Monotone 2-in-4 SAT. Finally, in Section \ref{sec:gridreal}, we demonstrate that this particular construction of $H$ can be constructed in polynomial time and therefore prove our complexity theorem.  
 
 \section{Membership in NP} \label{sec:meminnp}
 
@@ -249,7 +263,7 @@ With these observations, we can now write the following lemma to establish the b
     \begin{enumerate}
         \item $S \leq \frac{3}{5} k$
         \item If $\ell(c)=E$ and $\ell(z_1)=E$ then $S \leq \frac{3}{5}k-\frac{3}{10}$
-        \item If $\ell(c) = E$ and $S = \frac{3}{5}k$, contributor vertices are exactly $z_2,z_4, \dots, z_{4k}.$ The vertices $z_1,z_3,\ldots,z_{4k-1},x$ are colored with alternating colors. In particular, $\ell(z_1) = \ell(x)$.
+        \item If $\ell(c) = E$ and $S = \frac{3}{5}k$, the contributors are precisely the even-indexed internal vertices. The odd-indexed internal vertices and $x$, in path order, alternate in color. In particular, $\ell(z_1) = \ell(x)$.
         \item Either prescribed color of $x$ extends to planting with $\ell(c) = E$ and $S = \frac{3}{5}k$.
     \end{enumerate}
 \end{lemma}
@@ -404,7 +418,7 @@ Armed with this, we can now assert our lemma.
 
 \section{Grid Realization} \label{sec:gridreal}
 
-What remains is a polynomial-time construction that realizes $H$ as an induced subgraph of a king grid. This construction needs to preserve the two-edge private tails, giving every occurrence path a length $4k_e + 1$ for an integer $k_e \geq 1$, and use a grid of polynomial size.
+What remains is a polynomial-time construction that realizes $H$ as an induced subgraph of a king grid. This construction needs to preserve the two-edge private tails, giving every occurrence path a length $4k_e + 1$ for an integer $k_e \geq 1$, and use a grid of polynomial size. First we expand an orthogonal drawing to separate routes. Then we correct their lengths and attach the tails in unused directions. Finally we map the rook-grid construction into the king grid and check that the map preserves adjacency in both directions.
 
 \begin{lemma} \label{lem:gridrealization}
     Let $F$ be a planar formula with three occurrences per variable, maximum degree of $4$, $n$ variables, $m$ clauses, and occurrence set $I$. Then, in polynomial time, one can choose integers $k_e \geq 1$ for $e \in I$ and construct a polynomial-size king graph whose usable cells induce the graph $H$.
@@ -412,9 +426,9 @@ What remains is a polynomial-time construction that realizes $H$ as an induced s
 
 \begin{proof}
 
-Let $G_F$ be the planar incidence multigraph of $F$ with a bipartition $(C, X)$ consisting of clauses $C_i \in C$ and variables $x_i \in X$, $N= n+m$ vertices, and maximum degree 4. \citet[Lemma~24, pp.~338-339]{scheffler2022distance} demonstrates, starting from the orthogonal drawing algorithm in \citet{tamassia1989gridembed}, that a 4-planar graph $G_F$ has an orthogonal rook embedding computable in polynomial time, which we denote $\mathrm{OR}(G_F)$. The definition of an orthogonal rook embedding is provided in \citet[Definition~23, p.~338]{scheffler2022distance} as a plane embedding such that:
+Let $G_F$ be the planar incidence multigraph of $F$ with a bipartition $(C, X)$ consisting of clause vertices $c_j \in C$ and variable vertices $x_i \in X$, one edge for each occurrence $e\in I$, $N=n+m$ vertices, and maximum degree 4. \citet[Lemma~24, pp.~338-339]{scheffler2022distance} demonstrates, starting from the orthogonal drawing algorithm in \citet{tamassia1989gridembed}, that a 4-planar graph $G_F$ has an orthogonal rook embedding computable in polynomial time, which we denote $\mathrm{OR}(G_F)$. The definition of an orthogonal rook embedding is provided in \citet[Definition~23, p.~338]{scheffler2022distance} as a plane embedding such that:
 \begin{enumerate}
-    \item The vertices of $G$ are placed on an integer grid (which we will take to be an $L \times W$ rectangle),
+    \item The vertices of $G_F$ are placed on an integer grid (which we will take to be an $L \times W$ rectangle),
     \item Each edge is a sequence of alternating horizontal and vertical segments on the integer grid,
     \item each row and column contains at most one vertex, and
     \item there are at most two bends in each row and each column. If there is a vertex in the row or column, then these bends belong to different edges which are incident to this vertex. Otherwise, the bends and all grid points between them belong to the same edge.
@@ -422,20 +436,20 @@ Let $G_F$ be the planar incidence multigraph of $F$ with a bipartition $(C, X)$ 
 
 Our goal now is to alter our orthogonal rook embedding to induce $H$ by expanding the graph, making the paths of length $\equiv 1 \text{ mod } 4$, adding our tails, and then transforming its routes into diagonal paths on the king grid. To do the first two tasks, we can follow the construction presented in the proof sketch of Proposition~4.1 in \citet[pp.~240-241]{demange2013matching} to transform $\mathrm{OR}(G_F)$ into a new graph $U$. 
 
-We first perform a $4^{i}$ expansion for some $i$, multiplying all coordinates by $4^{i}$ and subdividing each edge into unit segments. We want $i$ to be sufficiently large to leave ample space for adding tails; that is, there are no vertices in a 10-square radius around every variable $v$, which we will denote $N_{10}(v)$, that do not belong to an incident occurrence path, so let $i=4$. Hence, as there is a distance of at least 1 between disjoint route segments, and between a vertex and a nonincident route segment in $\mathrm{OR}(G_F)$, the distance in $\mathrm{OR}(G_F)_e$ would therefore be at least $4^4$. Likewise, any path that had $l_{uv}$ edges now has $4^4 \cdot l_{uv}$ edges. 
-Within each $N_{10}(v)$, the three incident routes are straight and use distinct coordinate directions, since every original segment has length at least $4^4$ after expansion.
-We likewise expand our integer grid to be a $(4^4 \cdot L) \times (4^4 \cdot W) = L' \times W'$ rectangle to contain our newly expanded graph (and refer to it as a $L' \times W'$ rectangle, but adjust the dimensions as needed to accommodate any graph alteration). Let our new path be denoted $P_{uv}$, and our expanded graph be denoted $\mathrm{OR}(G_F)_e$.
+We first perform a $4^r$ expansion for some $r$, multiplying all coordinates by $4^r$ and subdividing each edge into unit segments. Denote the expanded graph by $G_{\mathrm{exp}}$. We want $r$ to be sufficiently large to leave ample space for adding tails; that is, there are no vertices in a 10-square radius around every variable vertex $x_i$, which we will denote $N_{10}(x_i)$, that do not belong to an incident occurrence path, so let $r=4$. Hence, as there is a distance of at least 1 between disjoint route segments, and between a vertex and a nonincident route segment in $\mathrm{OR}(G_F)$, the distance in $G_{\mathrm{exp}}$ would therefore be at least $4^4$. Likewise, if the route for occurrence $e$ had $\ell_e$ edges before expansion, it now has $4^4\ell_e$ edges. 
+Within each $N_{10}(x_i)$, the three incident routes are straight and use distinct coordinate directions, since every original segment has length at least $4^4$ after expansion.
+We likewise expand our integer grid to be a $(4^4 \cdot L) \times (4^4 \cdot W) = L' \times W'$ rectangle to contain our newly expanded graph (and refer to it as a $L' \times W'$ rectangle, but adjust the dimensions as needed to accommodate any graph alteration). Let $R_e$ denote the route for occurrence $e$ in $G_{\mathrm{exp}}$; we keep the name $R_e$ while modifying the route.
 
-Our concern now is ensuring that $|E(P_{uv})| \equiv 1 \text{ mod }4$. Currently, all paths, being of length $4^4 \cdot l_{uv}$, are all such that $|E(P_{uv})| \equiv 0 \text{ mod }4$. We now perform a length correction step:
+Our concern now is ensuring that $|E(R_e)| \equiv 1 \text{ mod }4$. Currently, all paths, being of length $4^4\ell_e$, are all such that $|E(R_e)| \equiv 0 \text{ mod }4$. We now perform a length correction step:
 
-For every vertex $u_0$ on $\mathrm{OR}(G_F)_e$ corresponding to a vertex $v\in C \subseteq G_F$, we replace $u_0$ with one of its neighbors in $\mathrm{OR}(G_F)_e$ and modify $P_{uv}$ appropriately for all neighbors $u$ of $v$ on $\mathrm{OR}(G_F)$ in a manner following \citet[p.~241, Fig.~5]{demange2013matching}. More concretely, for each clause vertex where the original position is $(x,y)$, move the junction instead to $(x+1,y)$ and, within the square $[x-10,x+10]\times [y-10,y+10]$ centered on $(x,y)$, replace the four incident routes with the following routes, including every grid point on each segment:
+For each clause vertex $c_j$, we replace its grid point with a neighboring grid point, keeping the name $c_j$, and modify $R_e$ for each occurrence $e$ incident to $c_j$ in a manner following \citet[p.~241, Fig.~5]{demange2013matching}. More concretely, for each clause vertex where the original position is $(x,y)$, move the junction instead to $(x+1,y)$ and, within the square $[x-10,x+10]\times [y-10,y+10]$ centered on $(x,y)$, replace the four incident routes with the following routes, including every grid point on each segment:
 \begin{enumerate}
     \item East: $(x+1,y) \rightarrow (x+10,y)$
     \item West: $(x+1,y) \rightarrow (x-10,y)$
     \item North: $(x+1,y) \rightarrow (x+1, y+8) \rightarrow (x, y+8) \rightarrow (x, y+10)$
     \item South: $(x+1,y) \rightarrow (x+1, y-8) \rightarrow (x, y-8) \rightarrow (x, y-10)$
 \end{enumerate}
-Delete the old route vertices within the square that are not on these replacement routes, and leave the routes outside the square unchanged. The east route loses one edge, while the other three gain one edge. The replacement routes meet only at the new junction and introduce no unintended grid adjacencies. Hence, after correction, all paths are of length $4^4 \cdot l_{uv} \pm 1$.
+Delete the old route vertices within the square that are not on these replacement routes, and leave the routes outside the square unchanged. The east route loses one edge, while the other three gain one edge. The replacement routes meet only at the new junction and introduce no unintended grid adjacencies. Hence, after correction, all paths are of length $4^4\ell_e \pm 1$.
 
 However, after this correction, there are still paths of length $\equiv 3 \text{ mod } 4$, particularly those routes that are eastbound where their lengths were subtracted by 1. For these paths, we need to add a detour to each that increases its length by $2$, making sure to choose each detour to be in the middle of a straight
 segment. These detours are added $128$ units east of the original clause vertex to ensure that they remain away from bends, junctions, and other routes. We demonstrate this detour, up to translation and rotation, on the vertices
@@ -451,12 +465,12 @@ deleting the old intermediate vertices $(x+1,y)$ and $(x+2,y)$, and thus giving 
     \label{fig:lengthcorrect}
 \end{figure}
 
-Applying both corrections to these paths, let our new graph be denoted $U$. We are, however, still missing our tails, so let us add the tails to every vertex $v_i \in U$ corresponding to vertices $v \in X \subseteq G_F$. Since we have explicitly chosen our expansion exponent to be such that every other vertex in $N_{10}(v)$ is in an incident occurrence path, we can add the tails to the unused direction on each variable, noting that every variable, having three occurrences, must have an unused direction. Let this tail be comprised of two new vertices $a_i, b_i$ and two new edges $(v_i, a_i), (a_i, b_i)$. We note that adding this tail, given that $N_{10}(v)$ only comprises of the variable $v$ and vertices in occurrence paths incident to it, does not create new adjacencies. Let this new graph be denoted $U'$. 
+After these two corrections, denote the resulting graph by $U$ and the corrected occurrence paths by $P_e$, as in Section~2. We are, however, still missing our tails, so let us add the tails to every variable vertex $x_i \in U$. Since we have explicitly chosen our expansion exponent to be such that every other vertex in $N_{10}(x_i)$ is in an incident occurrence path, we can add the tails to the unused direction on each variable, noting that every variable, having three occurrences, must have an unused direction. Let this tail be comprised of two new vertices $a_i, b_i$ and two new edges $(x_i, a_i), (a_i, b_i)$. We note that adding this tail, given that $N_{10}(x_i)$ only comprises of the variable vertex $x_i$ and vertices in occurrence paths incident to it, does not create new adjacencies. Let this new graph be denoted $U'$. 
 
-Given that each path is such that every occurrence path is of length $4k_e + 1$ for some natural number $k_e \geq 1$ and has private interiors, and each variable has a $2$-edge private path, $U'$ therefore induces $H$ on the integer grid. What remains now is to embed $U'$ on the king grid. 
+Given that each occurrence path $P_e$ is of length $4k_e + 1$ for some natural number $k_e \geq 1$ and has private interiors, and each variable has a $2$-edge private path, $U'$ therefore induces $H$ on the integer grid. What remains now is to embed $U'$ on the king grid. 
 
 Note that in the proof of Corollary~6 in \citet[pp.~14-15]{brunner2026solo}, by rotating $U'$ by $45^\circ$ and then scaling by $\sqrt{2}$, rook moves on a chessboard can become bishop moves. In the same manner, we can embed $U'$ on a king grid. We start by translating $U'$ so that all of its coordinates are nonnegative and lie in a $[0, L'] \times [0, W']$ grid. Then, applying the linear transformation 
-\[L(x,y) = (x+y, x-y)\]
+\[\Phi(x,y) = (x+y, x-y)\]
 to all vertices, then translating the graph again by shifting it upwards by $W'$,  we obtain coordinates in a $[0,L' + W']^2$ square. A king grid with $L' + W'+1$ cells on each side is therefore sufficient to contain our transformed $U'$. After embedding, note that the edges occupy only the diagonals of the king grid. Block every unused cell and let our embedded graph be denoted $U''$. An illustration of the process is provided in Figure \ref{fig:rookking}.
 \begin{figure}
     \centering
@@ -464,11 +478,11 @@ to all vertices, then translating the graph again by shifting it upwards by $W'$
     \caption{Embedding the graph into the king grid.}
     \label{fig:rookking}
 \end{figure}
-All that remains is checking that no unwanted adjacencies occur on $U''$, as otherwise it would not induce $H$. Specifically, given points $p,q \in U'$, where $p = (x_1, y_1)$ and $q = (x_2, y_2)$, we want to prove that
-\[||L(p) - L(q)||_\infty =1 \iff ||p-q||_1 = 1.\]
-Let $a = x_1 - x_2$ and $b = y_1 - y_2$. Since we are working in two dimensions, this simplifies to
+All that remains is checking that no unwanted adjacencies occur on $U''$, as otherwise it would not induce $H$. Specifically, given points $p,q \in U'$, where $p = (p_x, p_y)$ and $q = (q_x, q_y)$, we want to prove that
+\[||\Phi(p) - \Phi(q)||_\infty =1 \iff ||p-q||_1 = 1.\]
+Let $a = p_x - q_x$ and $b = p_y - q_y$. Since we are working in two dimensions, this simplifies to
 \[\max\{|a+b|, |a-b|\} = 1\iff |a| + |b| = 1\]
-noting that $L(p) -L(q) = (a+b, a-b)$. This is obviously true since, if $a,b$ share signs, then $|a+b| = |a| + |b|$; otherwise, $|a-b| = |a| + |b|$. Hence, there are no unwanted adjacencies in our embedding, as two points in $U''$ are adjacent if and only if they are adjacent in $U'$. Therefore, $U''$ induces $H$. We note that, by the proof of \citet[Lemma~24, pp. 338-339]{scheffler2022distance}, the original embedding has $\mathcal{O}(n^2)$ area. Our constant expansion
+noting that $\Phi(p) -\Phi(q) = (a+b, a-b)$. This is obviously true since, if $a,b$ share signs, then $|a+b| = |a| + |b|$; otherwise, $|a-b| = |a| + |b|$. Hence, there are no unwanted adjacencies in our embedding, as two points in $U''$ are adjacent if and only if they are adjacent in $U'$. Therefore, $U''$ induces $H$. We note that, by the proof of \citet[Lemma~24, pp. 338-339]{scheffler2022distance}, the original embedding has $\mathcal{O}(n^2)$ area. Our constant expansion
 and bounded local modifications preserve polynomial dimensions. Hence, the resulting king graph is likewise polynomial in $n$, so we are done. 
 
 \end{proof}
@@ -480,7 +494,7 @@ We can now state the following theorem:
 \end{theorem}
 
 \begin{proof}
-    By Lemma \ref{lem:NPmembership}, the flower placement problem is in NP, and, by Lemma \ref{lem:equivalence} and Lemma \ref{lem:gridrealization}, the problem is reducible from a known NP-complete problem. Hence, any algorithm that could compute the exact optimal expected yield would decide the threshold problem by comparison, so the optimization problem is NP-hard.
+    By Lemma \ref{lem:NPmembership}, the flower placement problem is in NP, and, by Lemma \ref{lem:equivalence} and Lemma \ref{lem:gridrealization}, we have a polynomial-time many-one reduction from planar monotone 2-in-4 SAT with exactly three occurrences per variable. Hence, any algorithm that could compute the exact optimal expected yield would decide the threshold problem by comparison, so the optimization problem is NP-hard.
 \end{proof}
 
 \section{Conclusion}
