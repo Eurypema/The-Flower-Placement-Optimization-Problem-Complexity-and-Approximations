@@ -92,7 +92,7 @@ To reduce this to our planting problem, we aim to construct a graph $H$ that can
 
 Formally, let the whole SAT instance $F$ have $n$ variables, $m$ clauses, and an occurrence set $I$ such that $|I| = 3n = 4m$. For every variable, create a vertex $x_i$; for every clause, create likewise a vertex $c_j$. These vertices are not precolored. Next, we replace every occurrence $e$ with an endpoint pair $(c_j, x_i)$ and a private path $P_e=(c_j,z_{e,1},\ldots,z_{e,4k_e},x_i)$ of length $4k_e + 1$ for some natural number $k_e \geq 1$. Since a variable may occur more than once in a clause, and each occurrence is separately counted, each occurrence receives a separate path with disjoint interior, even if two paths share the same variable and clause endpoints. Finally, we add a 2-edge private path $x_i, a_i, b_i$ to each variable, which we call a \emph{tail}, and call this graph $H$.
 
-Our graph $H$ is partitioned into clause and variable gadgets, which we state later on as Lemma \ref{lem:partition}. Each $c_j$ has degree 4, and each $x_i$ has three occurrence paths and 1 private tail. Every other vertex has degree 2, except $b_i$, which has degree 1. We call each occurrence path an \emph{arm}. An arm of length $4k +1$ has $4k$ internal vertices of degree 2 and two vertices of degree 4 at its ends: the variable \emph{endpoint} and the clause \emph{center point}. For our gadget, we work with a four-armed gadget, each arm being of length $4k+1$. Let $I_j\subseteq I$ be the set of occurrences in clause $j$. Then we define our clause gadget and variable gadget as
+Our graph $H$ is partitioned into clause and variable gadgets, which we state later on as Lemma \ref{lem:partition}. Each $c_j$ has degree 4, and each $x_i$ has three occurrence paths and 1 private tail. Every other vertex has degree 2, except $b_i$, which has degree 1. We call each occurrence path an \emph{arm}. An arm of length $4k +1$ has $4k$ internal vertices of degree 2 and two ends of degree 4. One end is a variable vertex (the \emph{endpoint}) and the other is a clause vertex (the \emph{center}). For our gadget, we work with a four-armed gadget, each arm being of length $4k+1$. Let $I_j\subseteq I$ be the set of occurrences in clause $j$. Then we define our clause gadget and variable gadget as
 \[C_j = \{c_j\} \cup \bigcup_{e \in I_j}\{z_{e,1}, \dots, z_{e, 4k_e}\}, \qquad X_i = \{x_i, a_i, b_i\}\]
 respectively. 
 A diagram of a clause gadget and adjacent variable gadgets with a planting that attains the bounds for both is provided in Figure \ref{fig:coloredclause}.
@@ -136,8 +136,7 @@ the center (Lemma~\ref{lem:armlemmas}).
 
 \subsection{Threshold and realization}
 
-The reduction outputs the
-induced king-grid realization of $H$ and the threshold $T$. To attain $T$, which we set to be equal to the sum of the upper scoring bounds for the clause and variable blocks, every block must attain its bound. Each clause gadget attains its bound only when the clause vertex has two $C_0$ and two $C_1$ neighbors. Conversely, a 2-in-4 satisfying assignment lets each clause gadget attain its bound, and the private tails attain their bounds for either variable color (Lemma~\ref{lem:equivalence}). Hence, a planting that attains a score of at least $T$ is equivalent to solving for 2-in-4 SAT.
+The reduction outputs the induced king-grid realization of $H$ and the threshold $T$. By Lemma~\ref{lem:gadgetbound}, each clause gadget scores at most the sum of its arm bounds plus $\frac{1}{5}$. It attains this bound only when the clause vertex is empty, all four arms attain their bounds, and the clause vertex has two $C_0$ and two $C_1$ neighbors. We set $T$ equal to the sum of the upper scoring bounds for the clause and variable gadgets (Lemma~\ref{lem:plantbound}), so every gadget must attain its bound for the planting to reach $T$. Conversely, a 2-in-4 satisfying assignment lets each clause gadget attain its bound, and the private tails attain their bounds for either variable color (Lemma~\ref{lem:equivalence}). Hence, a planting that attains a score of at least $T$ is equivalent to solving for 2-in-4 SAT.
 
 The following lemmas apply to any choice of integers $k_e\geq 1$. Choosing these integers as part of a polynomial-size king-grid realization remains for Section \ref{sec:gridreal}.
 
@@ -295,7 +294,7 @@ With these observations, we can now write the following lemma to establish the b
 
 \section{Gadget Lemmas} \label{sec:gadlem}
 
-Having now described the internal-bound coloring for the arms of our clause gadget, we now establish the bound for an entire clause gadget. We first note that we can divide our graph $H$ into clause gadgets and variable gadgets.
+Having now described the internal-bound coloring for the arms of our clause gadget, we now establish the bound for an entire clause gadget. As defined in Section~2.1, the clause gadget $C_j$ contains its center $c_j$ and the internal vertices of its four arms. The variable endpoint $x_i$ of an arm belongs instead to the variable gadget $X_i$, together with its tail vertices $a_i$ and $b_i$.
 
 \begin{lemma} \label{lem:partition}
     The sets $C_1, \dots, C_m, X_1, \dots, X_n$ partition $V(H)$. Consequently, for every planting $\ell$,
@@ -303,7 +302,7 @@ Having now described the internal-bound coloring for the arms of our clause gadg
 \end{lemma}
 
 \begin{proof}
-    By construction, every clause vertex and every private arm interior belongs to exactly one clause block. Likewise, every variable vertex and its two private tail vertices belong to exactly one variable block. These exhaust the construction. Summing the vertex scores over this partition gives the identity.
+    By construction, every clause vertex and every private arm interior belongs to exactly one clause gadget. Likewise, every variable vertex and its two private tail vertices belong to exactly one variable gadget. These exhaust the construction. Summing the vertex scores over this partition gives the identity.
 \end{proof}
 
 Thus, if we can obtain bounds for the local plantings on our clause gadgets and variable gadgets, we can obtain a bound for the entire planting on our graph by summing the bounds up together. We first begin by noting the bound of the former.
@@ -313,7 +312,7 @@ Thus, if we can obtain bounds for the local plantings on our clause gadgets and 
     \[A_j = \frac{3}{5} \sum_{e \in I_j} k_e, \qquad B_j = A_j + \frac{1}{5}.\]
     Then every planting $\ell$ is such that
     \[Y_H(C_j; \ell) \leq B_j\]
-    with equality forcing $\ell(c_j) = E$, all four arms to attain internal bounds $\frac{3}{5}k_e$, and the variable endpoints $x_1, x_2, x_3, x_4$ to be such that $\ell(x_1) = \ell (x_2) = C_0$ and $\ell(x_3) = \ell (x_4) = C_1$, up to reindexing.
+    with equality forcing $\ell(c_j) = E$, all four arms to attain their internal bounds $\frac{3}{5}k_e$, and exactly two variable endpoints of each color, counted once per arm.
 \end{lemma}
 
 \begin{proof}
@@ -328,13 +327,13 @@ Thus, if we can obtain bounds for the local plantings on our clause gadgets and 
     \]
     Thus, any possible increase at the center is offset by the loss along its arm, so an empty neighbor cannot improve the total gadget score. It remains to consider $c_j$ empty with all four neighbors colored. By Lemma~\ref{lem:elementarybounds}.5, the maximum contribution of the center is $\frac15$. Hence,
     \[Y_H(C_j;\ell) \leq \frac{3}{5} \sum_{e \in I_j} k_e + \frac{1}{5} = B_j\]
-    with equality requiring the center to score $\frac{1}{5}$ and every arm to attain its internal bound. By Lemma \ref{lem:elementarybounds}.5, the center then has exactly two neighbors of each color, and by Lemma \ref{lem:armlemmas}.3, each variable endpoint is the same color as the corresponding neighbor in the center. Hence, the endpoints must be colored such that two are colored $C_0$ and two are colored $C_1$.
+    with equality requiring the center to score $\frac{1}{5}$ and every arm to attain its internal bound. By Lemma \ref{lem:elementarybounds}.5, the center then has exactly two neighbors of each color, and by Lemma \ref{lem:armlemmas}.3, the variable endpoint of each arm has the same color as that arm's neighbor of $c_j$. Thus, counted once per arm, two variable endpoints are colored $C_0$ and two are colored $C_1$.
 \end{proof}
 
 A diagram illustrating a clause gadget with a planting attaining its scoring bound is provided in Figure \ref{fig:coloredclause}. One useful corollary result of this bound is that, provided we know the assignments of our variable endpoints on our clause gadget, we will be able to know whether or not our gadget can admit a planting with a score that is the bound we calculated.
 
 \begin{corollary} \label{cor:optplantcond}
-    Suppose that $C_j$ is such that the four variable endpoints of clause $j$ are assigned exactly two labels $C_0$ and two labels $C_1$. Then the gadget admits a planting attaining $B_j$.
+    Suppose the variable endpoints of the four arms of clause $j$, counted once per arm, have two labels $C_0$ and two labels $C_1$. Then the gadget admits a planting attaining $B_j$.
 \end{corollary}
 
 \begin{proof}
@@ -383,19 +382,19 @@ We note that equality in this case forces certain conditions on the local planti
 \end{corollary}
 
 \begin{proof}
-    By Lemma \ref{lem:partition}, the total score is the sum of the clause and variable block scores.
-    Each block is bounded above by its corresponding term in $T$, by Lemmas \ref{lem:gadgetbound}
-    and \ref{lem:tailbound}. The sum equals $T$ exactly when every block attains its bound.
+    By Lemma \ref{lem:partition}, the total score is the sum of the clause and variable gadget scores.
+    Each gadget is bounded above by its corresponding term in $T$, by Lemmas \ref{lem:gadgetbound}
+    and \ref{lem:tailbound}. The sum equals $T$ exactly when every gadget attains its bound.
 \end{proof}
 
 Now we are ready to demonstrate that having a planting on our graph whose scoring reaches or exceeds our threshold $T$ is equivalent to finding a 2-in-4 satisfying assignment. We first make the following observation:
 
 \begin{observation} \label{obs:sattogadget}
-    The formula $F$ has a 2-in-4 satisfying assignment if and only if there exists a configuration for $\{x_1, \dots, x_n\}$ such that every clause $c_j$ has exactly an input sum of $2$. 
+    The formula $F$ has a 2-in-4 satisfying assignment if and only if there exists an assignment of $0$ or $1$ to each variable vertex $x_i$ such that exactly two of the four occurrences in each clause are assigned $1$. 
 \end{observation}
 
 \begin{proof}
-    The input sum counts exactly the occurrences assigned 1, so this is the definition of a 2-in-4 satisfying assignment.
+    Assigning values to the variable vertices is equivalent to assigning values to the variables of $F$. Each occurrence takes the value of its variable, so exactly two occurrences assigned $1$ in each clause is the 2-in-4 condition.
 \end{proof}
 
 Armed with this, we can now assert our lemma.
@@ -405,15 +404,15 @@ Armed with this, we can now assert our lemma.
 \end{lemma}
 
 \begin{proof}
-    Suppose $F$ has a 2-in-4 satisfying assignment $\sigma$. By Observation \ref{obs:sattogadget}, there exists a configuration for $\{x_i\}$ such that every clause $c_j$ has exactly an input sum of $2$. Assign $\ell(x_i)=C_{\sigma(x_i)}$ to each variable vertex. Then every clause has exactly two variable endpoints of each color, counted by occurrence. By Corollary \ref{cor:optplantcond}, there is a planting such that $Y_H(C_j;\ell)=B_j$, which is attained by extending these colors to every clause center and arm interior. For every $i$, set $\ell(a_i) = E$ and color $b_i$ opposite to $x_i$. Lemma \ref{lem:tailbound} then gives $Y_H(X_i; \ell) = \frac{3}{10}$. Extending this to every clause, by Corollary \ref{cor:thresholdgadgetbound} we have a planting $\ell$ such that $Y_H(\ell) = T$.
+    Suppose $F$ has a 2-in-4 satisfying assignment $\sigma$. Assign $\ell(x_i)=C_{\sigma(x_i)}$ to each variable vertex. Then every clause has exactly two variable endpoints of each color, counted by occurrence. By Corollary \ref{cor:optplantcond}, there is a planting such that $Y_H(C_j;\ell)=B_j$, which is attained by extending these colors to every clause center and arm interior. For every $i$, set $\ell(a_i) = E$ and color $b_i$ opposite to $x_i$. Lemma \ref{lem:tailbound} then gives $Y_H(X_i; \ell) = \frac{3}{10}$. Extending this to every clause, by Corollary \ref{cor:thresholdgadgetbound} we have a planting $\ell$ such that $Y_H(\ell) = T$.
 
-    Conversely, suppose that we have a planting $\ell$ such that $Y_H(\ell) \geq T$. Then, by Lemma \ref{lem:plantbound}, $Y_H(\ell) = T$. By Corollary \ref{cor:thresholdgadgetbound}, $Y_H(C_j;\ell)=B_j$ for every clause. By Lemma \ref{lem:gadgetbound}, this forces the endpoints to be such that there are exactly two $C_0$ and two $C_1$ endpoints.
+    Conversely, suppose that we have a planting $\ell$ such that $Y_H(\ell) \geq T$. Then, by Lemma \ref{lem:plantbound}, $Y_H(\ell) = T$. By Corollary \ref{cor:thresholdgadgetbound}, $Y_H(C_j;\ell)=B_j$ for every clause. By Lemma \ref{lem:gadgetbound}, this forces two $C_0$ and two $C_1$ variable endpoints in every clause, counted once per arm.
     \begin{comment}
         so, by Lemma \ref{lem:armlemmas}.3, this implies that the neighbors of $c_j$ have the same color assignment. 
     \end{comment}
     
     
-    Define $\sigma(x_i)=0$ when $\ell(x_i)=C_0$ and $\sigma(x_i)=1$ when $\ell(x_i)=C_1$. Then each clause $c_j$ has exactly an input sum of $2$, hence giving us a 2-in-4 satisfying assignment for the formula $F$. By Observation \ref{obs:sattogadget}, we are done. 
+    Define $\sigma(x_i)=0$ when $\ell(x_i)=C_0$ and $\sigma(x_i)=1$ when $\ell(x_i)=C_1$. Then exactly two occurrences in each clause are assigned $1$, giving a 2-in-4 satisfying assignment for $F$. By Observation \ref{obs:sattogadget}, we are done. 
 \end{proof}
 
 \section{Grid Realization} \label{sec:gridreal}
